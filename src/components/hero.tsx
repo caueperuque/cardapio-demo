@@ -1,42 +1,71 @@
-import { Clock, MapPin } from "lucide-react";
+import { ChevronDown, Clock, MapPin } from "lucide-react";
+import Image from "next/image";
 import { restaurant } from "@/data/restaurant";
-import { OpenBadge } from "./open-badge";
+import { OpenStatus } from "./open-status";
+
+const Cover = ({ src, alt }: { src: string; alt: string }) => (
+  <div className="relative aspect-3/2 overflow-hidden bg-surface sm:aspect-21/9 sm:rounded-3xl">
+    <Image src={src} alt={alt} fill priority sizes="(min-width: 768px) 728px, 100vw" className="object-cover" />
+    {/* Escurece a base da foto para o nome ficar legível sobre qualquer imagem. */}
+    <div className="absolute inset-0 bg-linear-to-t from-black/80 via-black/25 to-transparent" aria-hidden="true" />
+    <div className="absolute inset-x-0 bottom-0 p-5 text-white sm:p-8">
+      <p className="text-[15px] font-medium text-white/85">{restaurant.kind}</p>
+      <h1 className="display mt-1 text-[44px] sm:text-[64px]">{restaurant.name}</h1>
+    </div>
+  </div>
+);
+
+const PlainTitle = () => (
+  <div className="px-5 pt-10 sm:px-0 sm:pt-14">
+    <p className="text-[15px] font-medium text-accent">{restaurant.kind}</p>
+    <h1 className="display mt-2 text-[44px] sm:text-[64px]">{restaurant.name}</h1>
+  </div>
+);
 
 export const Hero = () => (
-  <section id="topo" className="mx-auto max-w-3xl px-5 pt-14 pb-10 sm:pt-20 sm:pb-14">
-    <p className="text-[15px] font-medium text-accent">{restaurant.kind}</p>
-    <h1 className="display mt-3 text-[56px] sm:text-[80px]">{restaurant.name}</h1>
-    <p className="mt-4 max-w-xl text-xl leading-snug text-ink-soft sm:text-2xl">{restaurant.tagline}</p>
+  <section id="topo" className="mx-auto max-w-3xl sm:px-5 sm:pt-6">
+    {restaurant.cover ? <Cover {...restaurant.cover} /> : <PlainTitle />}
 
-    <div className="mt-6">
-      <OpenBadge />
+    <div className="px-5 pt-5 sm:px-0">
+      <p className="text-[17px] leading-snug text-ink-soft sm:text-xl">{restaurant.tagline}</p>
+
+      {/* Endereço e horários ficam recolhidos para o cardápio aparecer logo na primeira tela. */}
+      <details className="group mt-4 border-y border-line">
+        <summary className="flex h-13 cursor-pointer list-none items-center justify-between gap-3 text-[15px] [&::-webkit-details-marker]:hidden">
+          <OpenStatus />
+          <span className="flex shrink-0 items-center gap-1 font-medium text-accent">
+            <span className="max-[379px]:sr-only">Informações</span>
+            <ChevronDown className="size-4 transition-transform group-open:rotate-180" aria-hidden="true" />
+          </span>
+        </summary>
+
+        <dl className="grid gap-5 pt-1 pb-5 text-[15px] sm:grid-cols-2">
+          <div className="flex gap-3">
+            <MapPin className="mt-0.5 size-[18px] shrink-0 text-ink-soft" aria-hidden="true" />
+            <div>
+              <dt className="font-medium">Endereço</dt>
+              <dd className="mt-1 text-ink-soft">
+                {restaurant.address}
+                <br />
+                {restaurant.city}
+              </dd>
+            </div>
+          </div>
+          <div className="flex gap-3">
+            <Clock className="mt-0.5 size-[18px] shrink-0 text-ink-soft" aria-hidden="true" />
+            <div>
+              <dt className="font-medium">Horários</dt>
+              <dd className="mt-1 text-ink-soft">
+                {restaurant.hoursLabel.map(({ days, time }) => (
+                  <span key={days} className="block">
+                    {days}, {time}
+                  </span>
+                ))}
+              </dd>
+            </div>
+          </div>
+        </dl>
+      </details>
     </div>
-
-    <dl className="mt-8 grid gap-6 border-t border-line pt-6 text-[15px] sm:grid-cols-2">
-      <div className="flex gap-3">
-        <MapPin className="mt-0.5 size-[18px] shrink-0 text-ink-soft" aria-hidden="true" />
-        <div>
-          <dt className="font-medium">Endereço</dt>
-          <dd className="mt-1 text-ink-soft">
-            {restaurant.address}
-            <br />
-            {restaurant.city}
-          </dd>
-        </div>
-      </div>
-      <div className="flex gap-3">
-        <Clock className="mt-0.5 size-[18px] shrink-0 text-ink-soft" aria-hidden="true" />
-        <div>
-          <dt className="font-medium">Horários</dt>
-          <dd className="mt-1 text-ink-soft">
-            {restaurant.hoursLabel.map(({ days, time }) => (
-              <span key={days} className="block">
-                {days}, {time}
-              </span>
-            ))}
-          </dd>
-        </div>
-      </div>
-    </dl>
   </section>
 );

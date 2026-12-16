@@ -37,6 +37,8 @@ export type Restaurant = {
   name: string;
   kind: string;
   tagline: string;
+  /** Foto do topo, em /public. Sem ela, a capa fica só com o nome. */
+  cover?: { src: string; alt: string };
   address: string;
   city: string;
   /** Só dígitos, com DDI: é para onde o pedido é enviado. */
@@ -54,6 +56,7 @@ export const restaurant: Restaurant = {
   name: "Quintal 18",
   kind: "Bar e petiscaria",
   tagline: "Porções para dividir, chope gelado e mesa no quintal.",
+  cover: { src: "/capa/quintal.jpg", alt: "Luzes de varal acesas no quintal à noite" },
   address: "Rua das Palmeiras, 180 · Jardim Exemplo",
   city: "Presidente Prudente, SP",
   whatsapp: "5518996640040",

@@ -54,7 +54,7 @@ export const Menu = () => {
       <CategoryNav categories={categories} activeId={activeId} />
 
       {/* Com a barra do pedido fixa no rodapé, sobra espaço para o último item não ficar atrás dela. */}
-      <div className={`mx-auto max-w-3xl px-5 pt-8 ${count > 0 ? "pb-32" : "pb-16"}`}>
+      <div className={`mx-auto max-w-3xl px-5 pt-6 ${count > 0 ? "pb-32" : "pb-16"}`}>
         <label className="relative block">
           <span className="sr-only">Buscar no cardápio</span>
           <Search

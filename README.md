@@ -17,7 +17,8 @@ Tudo o que muda de um restaurante para outro está em `src/data/restaurant.ts`:
 
 - `name`, `kind`, `tagline`, `address`, `city`
 - `whatsapp`: número que recebe os pedidos, só dígitos, com DDI (ex.: `5518999999999`)
-- `hours` e `hoursLabel`: horários usados no selo "Aberto agora" e no texto
+- `cover`: foto do topo, em `public/capa/` (sem ela, a capa fica só com o nome)
+- `hours` e `hoursLabel`: horários usados no selo "Aberto" e no texto
 - `serviceModes`: quais opções aparecem no pedido (`mesa`, `retirada`, `entrega`)
 - `brand`: cor de destaque no tema claro e no escuro
 - `categories`: categorias e itens, com preço em centavos
