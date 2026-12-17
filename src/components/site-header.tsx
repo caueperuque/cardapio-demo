@@ -1,4 +1,5 @@
 import { restaurant } from "@/data/restaurant";
+import { LangSwitch } from "./lang-switch";
 import { ThemeToggle } from "./theme-toggle";
 
 export const SiteHeader = () => (
@@ -7,7 +8,10 @@ export const SiteHeader = () => (
       <a href="#topo" className="-mx-2 flex h-11 items-center px-2 text-[17px] font-semibold tracking-tight">
         {restaurant.name}
       </a>
-      <ThemeToggle />
+      <div className="flex items-center gap-1">
+        <LangSwitch />
+        <ThemeToggle />
+      </div>
     </div>
   </header>
 );

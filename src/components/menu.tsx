@@ -3,6 +3,7 @@
 import { Search } from "lucide-react";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { restaurant } from "@/data/restaurant";
+import { categoryText, itemText } from "@/data/translations";
 import { useCart } from "@/lib/cart-store";
 import { openWithHistory, releaseHistory } from "@/lib/dialog-history";
 import { normalize } from "@/lib/format";
@@ -12,6 +13,7 @@ import { CartSheet } from "./cart-sheet";
 import { CategoryNav } from "./category-nav";
 import { MenuItemRow } from "./menu-item-row";
 import { OrderPanel } from "./order-panel";
+import { useText } from "@/lib/use-text";
 
 /** Distância do topo, em px, a partir da qual uma seção conta como a atual (barras fixas + folga). */
 const ACTIVE_LINE = 140;
@@ -35,6 +37,8 @@ export const Menu = ({ ordering }: MenuProps) => {
     notes: "",
   });
   const dialogRef = useRef<HTMLDialogElement>(null);
+  const searchTimer = useRef(0);
+  const { lang, t } = useText();
 
   const categories = useMemo(() => {
     const term = normalize(query.trim());
@@ -43,10 +47,14 @@ export const Menu = ({ ordering }: MenuProps) => {
     return restaurant.categories
       .map((category) => ({
         ...category,
-        items: category.items.filter((item) => normalize(`${item.name} ${item.description}`).includes(term)),
+        // Procura no idioma em uso e no original: o turista busca "pollo", o garçom diz "frango".
+        items: category.items.filter((item) => {
+          const text = itemText(item, lang);
+          return normalize(`${text.name} ${text.description} ${item.name} ${item.description}`).includes(term);
+        }),
       }))
       .filter((category) => category.items.length > 0);
-  }, [query]);
+  }, [query, lang]);
 
   const lines = getOrderLines(cart);
   const count = getOrderCount(lines);
@@ -97,7 +105,7 @@ export const Menu = ({ ordering }: MenuProps) => {
     <>
       <div className="mx-auto max-w-6xl px-5 pt-3 pb-3">
         <label className="relative block md:max-w-sm">
-          <span className="sr-only">Buscar no cardápio</span>
+          <span className="sr-only">{t.search}</span>
           <Search
             className="pointer-events-none absolute top-1/2 left-4 size-[18px] -translate-y-1/2 text-ink-soft"
             aria-hidden="true"
@@ -106,24 +114,26 @@ export const Menu = ({ ordering }: MenuProps) => {
             type="search"
             value={query}
             onChange={(event) => setQuery(event.target.value)}
-            placeholder="Buscar no cardápio"
+            placeholder={t.search}
             enterKeyHint="search"
             // No celular: sobe a busca para junto do cabeçalho, para sobrar espaço para o resultado
             // acima do teclado, e "buscar" no teclado o recolhe.
             onFocus={(event) => {
               const field = event.currentTarget;
               if (!window.matchMedia("(pointer: coarse)").matches) return;
-              window.setTimeout(() => {
+              searchTimer.current = window.setTimeout(() => {
                 const top = window.scrollY + field.getBoundingClientRect().top - SEARCH_TOP_GAP;
                 window.scrollTo({ top, behavior: "smooth" });
               }, 300);
             }}
+            // Saiu da busca antes disso (tocou em uma categoria, por exemplo): não rola mais.
+            onBlur={() => window.clearTimeout(searchTimer.current)}
             onKeyDown={(event) => event.key === "Enter" && event.currentTarget.blur()}
             className="h-11 w-full rounded-full border border-field bg-surface pr-5 pl-11 text-[16px] placeholder:text-ink-soft focus-visible:outline-2 focus-visible:outline-accent"
           />
         </label>
         <p role="status" className="sr-only">
-          {query.trim() ? `${resultCount} ${resultCount === 1 ? "item encontrado" : "itens encontrados"}` : ""}
+          {query.trim() ? t.results(resultCount) : ""}
         </p>
       </div>
 
@@ -137,40 +147,41 @@ export const Menu = ({ ordering }: MenuProps) => {
       >
         <div>
           {categories.length === 0 && (
-            <p className="py-16 text-center text-[17px] text-ink-soft">
-              Nada encontrado para “{query.trim()}”. Tente outro nome.
-            </p>
+            <p className="py-16 text-center text-[17px] text-ink-soft">{t.notFound(query.trim())}</p>
           )}
 
-          {categories.map((category) => (
-            <section
-              key={category.id}
-              id={category.id}
-              aria-labelledby={`${category.id}-title`}
-              className="pt-7 first:pt-4 sm:pt-10"
-            >
-              <h2 id={`${category.id}-title`} className="display text-[28px] sm:text-[36px]">
-                {category.name}
-              </h2>
-              {category.note && <p className="mt-1.5 text-[15px] text-ink-soft">{category.note}</p>}
-              <ul
-                className={`mt-3 grid border-t border-line md:grid-cols-2 md:gap-x-8 ${
-                  ordering ? "" : "lg:grid-cols-3"
-                }`}
+          {categories.map((category) => {
+            const text = categoryText(category, lang);
+            return (
+              <section
+                key={category.id}
+                id={category.id}
+                aria-labelledby={`${category.id}-title`}
+                className="pt-7 first:pt-4 sm:pt-10"
               >
-                {category.items.map((item) => (
-                  <MenuItemRow key={item.id} item={item} quantity={cart[item.id] ?? 0} ordering={ordering} />
-                ))}
-              </ul>
-            </section>
-          ))}
+                <h2 id={`${category.id}-title`} className="display text-[28px] sm:text-[36px]">
+                  {text.name}
+                </h2>
+                {text.note && <p className="mt-1.5 text-[15px] text-ink-soft">{text.note}</p>}
+                <ul
+                  className={`mt-3 grid border-t border-line md:grid-cols-2 md:gap-x-8 ${
+                    ordering ? "" : "lg:grid-cols-3"
+                  }`}
+                >
+                  {category.items.map((item) => (
+                    <MenuItemRow key={item.id} item={item} quantity={cart[item.id] ?? 0} ordering={ordering} />
+                  ))}
+                </ul>
+              </section>
+            );
+          })}
         </div>
 
         {ordering && (
           // Desktop: o pedido fica sempre à vista ao lado do cardápio, sem precisar abrir nada.
-          <aside aria-label="Seu pedido" className="hidden lg:block">
+          <aside aria-label={t.yourOrder} className="hidden lg:block">
             <div className="sticky top-32 mt-10 flex max-h-[calc(100dvh-10rem)] flex-col overflow-hidden rounded-3xl border border-line">
-              <h2 className="border-b border-line px-5 py-4 text-xl font-semibold tracking-tight">Seu pedido</h2>
+              <h2 className="border-b border-line px-5 py-4 text-xl font-semibold tracking-tight">{t.yourOrder}</h2>
               {panel}
             </div>
           </aside>

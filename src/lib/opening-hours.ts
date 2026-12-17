@@ -1,9 +1,11 @@
 import type { OpeningPeriod } from "@/data/restaurant";
 
-export type OpenStatus = { open: true; closesAt: string } | { open: false; opensAt: string | null };
+/** Quando abre: daqui a quantos dias (0 = hoje), em que dia da semana (0 = domingo) e a que horas. */
+export type NextOpening = { dayOffset: number; weekday: number; /** "HH:MM" */ time: string };
+
+export type OpenStatus = { open: true; closesAt: string } | { open: false; opensAt: NextOpening | null };
 
 const DAY_MINUTES = 24 * 60;
-const WEEKDAYS = ["domingo", "segunda", "terça", "quarta", "quinta", "sexta", "sábado"];
 
 const toMinutes = (time: string) => {
   const [hours, minutes] = time.split(":").map(Number);
@@ -14,12 +16,6 @@ const toMinutes = (time: string) => {
 export const formatHour = (time: string) => {
   const [hours, minutes] = time.split(":");
   return `${Number(hours)}h${minutes === "00" ? "" : minutes}`;
-};
-
-const describeDay = (offset: number, weekday: number) => {
-  if (offset === 0) return "hoje";
-  if (offset === 1) return "amanhã";
-  return WEEKDAYS[weekday];
 };
 
 /**
@@ -40,7 +36,7 @@ export const getOpenStatus = (periods: OpeningPeriod[], date: Date): OpenStatus 
     return crossesMidnight && days.includes(yesterday) && now < end;
   });
 
-  if (current) return { open: true, closesAt: formatHour(current.close) };
+  if (current) return { open: true, closesAt: current.close };
 
   // Procura a próxima abertura: mais tarde hoje ou em um dos seis dias seguintes.
   for (let offset = 0; offset < 7; offset += 1) {
@@ -49,7 +45,7 @@ export const getOpenStatus = (periods: OpeningPeriod[], date: Date): OpenStatus 
       .filter(({ days, open }) => days.includes(weekday) && (offset > 0 || toMinutes(open) > now))
       .sort((a, b) => toMinutes(a.open) - toMinutes(b.open))[0];
 
-    if (next) return { open: false, opensAt: `${describeDay(offset, weekday)} às ${formatHour(next.open)}` };
+    if (next) return { open: false, opensAt: { dayOffset: offset, weekday, time: next.open } };
   }
 
   return { open: false, opensAt: null };
