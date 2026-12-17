@@ -11,6 +11,9 @@ import { CartSheet } from "./cart-sheet";
 import { CategoryNav } from "./category-nav";
 import { MenuItemRow } from "./menu-item-row";
 
+/** Distância do topo, em px, a partir da qual uma seção conta como a atual (barras fixas + folga). */
+const ACTIVE_LINE = 140;
+
 export const Menu = () => {
   const cart = useCart();
   const [query, setQuery] = useState("");
@@ -32,21 +35,36 @@ export const Menu = () => {
   const lines = getOrderLines(cart);
   const count = getOrderCount(lines);
 
-  // Marca na barra a categoria que está passando logo abaixo dela.
+  // Marca na barra a categoria cujo título já passou da linha logo abaixo das barras fixas.
+  // A conta é feita pela posição de rolagem (uma vez por quadro), então o resultado é sempre
+  // o mesmo para a mesma posição e a marcação não oscila entre duas seções.
   useEffect(() => {
-    const observer = new IntersectionObserver(
-      (entries) => {
-        const visible = entries.find((entry) => entry.isIntersecting);
-        if (visible) setActiveId(visible.target.id);
-      },
-      { rootMargin: "-130px 0px -65% 0px" },
-    );
+    let frame = 0;
 
-    categories.forEach(({ id }) => {
-      const section = document.getElementById(id);
-      if (section) observer.observe(section);
-    });
-    return () => observer.disconnect();
+    const update = () => {
+      frame = 0;
+      const atBottom = window.innerHeight + window.scrollY >= document.documentElement.scrollHeight - 2;
+      let current = categories[0]?.id ?? null;
+
+      for (const { id } of categories) {
+        const top = document.getElementById(id)?.getBoundingClientRect().top ?? Infinity;
+        if (top <= ACTIVE_LINE || atBottom) current = id;
+      }
+      setActiveId(current);
+    };
+
+    const schedule = () => {
+      if (frame === 0) frame = window.requestAnimationFrame(update);
+    };
+
+    schedule();
+    window.addEventListener("scroll", schedule, { passive: true });
+    window.addEventListener("resize", schedule);
+    return () => {
+      window.cancelAnimationFrame(frame);
+      window.removeEventListener("scroll", schedule);
+      window.removeEventListener("resize", schedule);
+    };
   }, [categories]);
 
   return (

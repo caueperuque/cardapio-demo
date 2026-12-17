@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect } from "react";
+import { useEffect, useRef } from "react";
 import type { MenuCategory } from "@/data/restaurant";
 
 type CategoryNavProps = {
@@ -9,15 +9,24 @@ type CategoryNavProps = {
 };
 
 export const CategoryNav = ({ categories, activeId }: CategoryNavProps) => {
-  // Mantém a categoria atual visível na barra quando ela rola para fora da tela.
+  const listRef = useRef<HTMLUListElement>(null);
+
+  // Centraliza a categoria atual na barra rolando só a própria barra.
+  // scrollIntoView também mexe na página e interrompe a rolagem suave em andamento.
   useEffect(() => {
-    if (!activeId) return;
-    document.getElementById(`nav-${activeId}`)?.scrollIntoView({ inline: "center", block: "nearest" });
+    const list = listRef.current;
+    const link = activeId ? document.getElementById(`nav-${activeId}`) : null;
+    if (!list || !link) return;
+
+    const listBox = list.getBoundingClientRect();
+    const linkBox = link.getBoundingClientRect();
+    const left = list.scrollLeft + linkBox.left - listBox.left - (listBox.width - linkBox.width) / 2;
+    list.scrollTo({ left, behavior: "smooth" });
   }, [activeId]);
 
   return (
     <nav aria-label="Categorias do cardápio" className="bar sticky top-13 z-20 border-b border-line/60">
-      <ul className="no-scrollbar mx-auto flex max-w-3xl gap-1 overflow-x-auto px-3 py-2">
+      <ul ref={listRef} className="no-scrollbar mx-auto flex max-w-3xl gap-1 overflow-x-auto px-3 py-2">
         {categories.map(({ id, name }) => {
           const active = id === activeId;
           return (
