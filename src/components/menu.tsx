@@ -5,12 +5,14 @@ import { useEffect, useMemo, useRef, useState } from "react";
 import { restaurant } from "@/data/restaurant";
 import { categoryText, itemText } from "@/data/translations";
 import { useCart } from "@/lib/cart-store";
+import { flattenItems, useMenu } from "@/lib/menu-store";
 import { openWithHistory, releaseHistory } from "@/lib/dialog-history";
 import { normalize } from "@/lib/format";
 import { getOrderCount, getOrderLines, getOrderTotal, type OrderDetails } from "@/lib/order";
 import { CartBar } from "./cart-bar";
 import { CartSheet } from "./cart-sheet";
 import { CategoryNav } from "./category-nav";
+import { ItemSheet } from "./item-sheet";
 import { MenuItemRow } from "./menu-item-row";
 import { OrderPanel } from "./order-panel";
 import { useText } from "@/lib/use-text";
@@ -20,6 +22,7 @@ const ACTIVE_LINE = 140;
 /** Altura do cabeçalho fixo mais um respiro: onde a busca para ao ganhar foco no celular. */
 const SEARCH_TOP_GAP = 64;
 const ORDER_DIALOG = "pedido";
+const ITEM_DIALOG = "prato";
 
 type MenuProps = {
   /** false = cardápio só para consulta, sem montar pedido. */
@@ -28,6 +31,7 @@ type MenuProps = {
 
 export const Menu = ({ ordering }: MenuProps) => {
   const cart = useCart();
+  const menu = useMenu();
   const [query, setQuery] = useState("");
   const [activeId, setActiveId] = useState<string | null>(restaurant.categories[0]?.id ?? null);
   const [details, setDetails] = useState<OrderDetails>({
@@ -37,14 +41,18 @@ export const Menu = ({ ordering }: MenuProps) => {
     notes: "",
   });
   const dialogRef = useRef<HTMLDialogElement>(null);
+  const itemDialogRef = useRef<HTMLDialogElement>(null);
+  const [openItemId, setOpenItemId] = useState<string | null>(null);
   const searchTimer = useRef(0);
   const { lang, t } = useText();
 
   const categories = useMemo(() => {
     const term = normalize(query.trim());
-    if (!term) return restaurant.categories;
+    // Categoria sem itens (o dono excluiu todos) não aparece no cardápio.
+    const filled = menu.filter((category) => category.items.length > 0);
+    if (!term) return filled;
 
-    return restaurant.categories
+    return filled
       .map((category) => ({
         ...category,
         // Procura no idioma em uso e no original: o turista busca "pollo", o garçom diz "frango".
@@ -54,9 +62,11 @@ export const Menu = ({ ordering }: MenuProps) => {
         }),
       }))
       .filter((category) => category.items.length > 0);
-  }, [query, lang]);
+  }, [query, lang, menu]);
 
-  const lines = getOrderLines(cart);
+  const items = flattenItems(menu);
+  const lines = getOrderLines(cart, items);
+  const openItem = items.find((item) => item.id === openItemId) ?? null;
   const count = getOrderCount(lines);
   const resultCount = categories.reduce((sum, category) => sum + category.items.length, 0);
 
@@ -92,11 +102,14 @@ export const Menu = ({ ordering }: MenuProps) => {
     };
   }, [categories]);
 
-  // Voltar do celular com o pedido aberto fecha o pedido, em vez de sair do site.
+  // Voltar do celular com o pedido ou um prato aberto fecha o que está aberto, em vez de sair do site.
   useEffect(() => {
-    const closeOrder = () => dialogRef.current?.close();
-    window.addEventListener("popstate", closeOrder);
-    return () => window.removeEventListener("popstate", closeOrder);
+    const closeDialogs = () => {
+      dialogRef.current?.close();
+      itemDialogRef.current?.close();
+    };
+    window.addEventListener("popstate", closeDialogs);
+    return () => window.removeEventListener("popstate", closeDialogs);
   }, []);
 
   const panel = <OrderPanel cart={cart} lines={lines} details={details} onDetailsChange={setDetails} />;
@@ -169,7 +182,16 @@ export const Menu = ({ ordering }: MenuProps) => {
                   }`}
                 >
                   {category.items.map((item) => (
-                    <MenuItemRow key={item.id} item={item} quantity={cart[item.id] ?? 0} ordering={ordering} />
+                    <MenuItemRow
+                      key={item.id}
+                      item={item}
+                      quantity={cart[item.id] ?? 0}
+                      ordering={ordering}
+                      onOpen={() => {
+                        setOpenItemId(item.id);
+                        openWithHistory(itemDialogRef.current, ITEM_DIALOG);
+                      }}
+                    />
                   ))}
                 </ul>
               </section>
@@ -187,6 +209,14 @@ export const Menu = ({ ordering }: MenuProps) => {
           </aside>
         )}
       </div>
+
+      <ItemSheet
+        dialogRef={itemDialogRef}
+        item={openItem}
+        quantity={openItem ? (cart[openItem.id] ?? 0) : 0}
+        ordering={ordering}
+        onClosed={() => releaseHistory(ITEM_DIALOG)}
+      />
 
       {ordering && (
         <>

@@ -100,8 +100,20 @@ const en: Content = {
 
 const contents: Partial<Record<Lang, Content>> = { es, en };
 
-export const itemText = (item: MenuItem, lang: Lang): ItemText =>
-  contents[lang]?.items[item.id] ?? { name: item.name, description: item.description, tag: item.tag };
+const seedItems = new Map(restaurant.categories.flatMap((category) => category.items).map((item) => [item.id, item]));
+
+/**
+ * Texto do item no idioma pedido. A tradução só vale enquanto o original não mudou: se o dono
+ * editou o nome ou a descrição no painel, mostra o que ele escreveu em vez de uma tradução velha.
+ */
+export const itemText = (item: MenuItem, lang: Lang): ItemText => {
+  const original = { name: item.name, description: item.description, tag: item.tag };
+  const translated = contents[lang]?.items[item.id];
+  const seed = seedItems.get(item.id);
+  if (!translated || !seed || seed.name !== item.name || seed.description !== item.description) return original;
+
+  return { ...translated, tag: seed.tag === item.tag ? translated.tag : item.tag };
+};
 
 export const categoryText = (category: MenuCategory, lang: Lang): CategoryText =>
   contents[lang]?.categories[category.id] ?? { name: category.name, note: category.note };

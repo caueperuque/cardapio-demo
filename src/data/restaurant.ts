@@ -287,5 +287,3 @@ export const restaurant: Restaurant = {
     },
   ],
 };
-
-export const allItems: MenuItem[] = restaurant.categories.flatMap((category) => category.items);

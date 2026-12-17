@@ -1,4 +1,4 @@
-import { allItems, restaurant, type MenuItem, type ServiceMode } from "@/data/restaurant";
+import { restaurant, type MenuItem, type ServiceMode } from "@/data/restaurant";
 import type { Cart } from "./cart-store";
 import { formatPrice } from "./format";
 
@@ -18,10 +18,13 @@ export const serviceLabels: Record<ServiceMode, string> = {
   entrega: "Entrega",
 };
 
-/** Linhas do pedido na ordem do cardápio, para o cliente reconhecer o que escolheu. */
-export const getOrderLines = (cart: Cart): OrderLine[] =>
-  allItems
-    .filter((item) => cart[item.id] > 0)
+/**
+ * Linhas do pedido na ordem do cardápio, para o cliente reconhecer o que escolheu.
+ * Item que saiu do cardápio ou ficou em falta depois de adicionado não entra.
+ */
+export const getOrderLines = (cart: Cart, items: readonly MenuItem[]): OrderLine[] =>
+  items
+    .filter((item) => cart[item.id] > 0 && !item.unavailable)
     .map((item) => ({ item, quantity: cart[item.id], total: item.price * cart[item.id] }));
 
 export const getOrderTotal = (lines: OrderLine[]) => lines.reduce((sum, line) => sum + line.total, 0);

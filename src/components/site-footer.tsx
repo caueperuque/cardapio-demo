@@ -17,7 +17,10 @@ export const SiteFooter = ({ ordering }: { ordering: boolean }) => {
           <a href="https://caue-peruque.vercel.app" target="_blank" rel="noreferrer" className={linkClass}>
             BM Softwares
           </a>
-          .
+          .{" "}
+          <Link href="/painel" className={linkClass}>
+            {t.ownerPanel}
+          </Link>
         </p>
         {ordering ? (
           <p>

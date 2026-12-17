@@ -16,11 +16,14 @@ export const LangSwitch = () => {
           lang={option}
           onClick={() => setLang(option)}
           aria-pressed={option === lang}
-          aria-label={langNames[option]}
           // Área de toque de 44 px de altura; o desenho da pílula é menor, por isso o relevo fica no ::before.
           className="relative flex h-11 w-11 cursor-pointer items-center justify-center text-[13px] font-semibold text-ink-soft uppercase before:absolute before:inset-x-0 before:inset-y-1.5 before:rounded-full aria-pressed:text-ink aria-pressed:before:bg-page aria-pressed:before:shadow-sm"
         >
-          <span className="relative">{option}</span>
+          <span className="relative">
+            {option}
+            {/* Nome por extenso para leitor de tela; na tela vai só a sigla. */}
+            <span className="sr-only"> {langNames[option]}</span>
+          </span>
         </button>
       ))}
     </div>

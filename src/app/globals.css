@@ -131,3 +131,26 @@ html[data-kb] dialog.sheet > div {
   height: var(--vvh);
   max-height: var(--vvh);
 }
+
+/* Campos que desenham o próprio foco (busca dentro do Select). */
+.no-focus-ring:focus-visible {
+  outline: none;
+}
+
+/* Página de QR: na impressão sai só o cartão, sem cabeçalho, botões nem fundo escuro. */
+@media print {
+  .no-print {
+    display: none !important;
+  }
+
+  html,
+  body {
+    background: #ffffff !important;
+  }
+
+  .print-card {
+    break-inside: avoid;
+    border-color: #000000 !important;
+    color: #000000 !important;
+  }
+}

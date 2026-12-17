@@ -1,5 +1,4 @@
 import { useSyncExternalStore } from "react";
-import { allItems } from "@/data/restaurant";
 
 /** id do item → quantidade. */
 export type Cart = Readonly<Record<string, number>>;
@@ -7,13 +6,12 @@ export type Cart = Readonly<Record<string, number>>;
 const STORAGE_KEY = "cardapio:pedido";
 const MAX_PER_ITEM = 20;
 const EMPTY: Cart = Object.freeze({});
-const knownIds = new Set(allItems.filter((item) => !item.unavailable).map((item) => item.id));
 
 let cart: Cart = EMPTY;
 let loaded = false;
 const listeners = new Set<() => void>();
 
-/** Lê o pedido salvo, descartando itens que saíram do cardápio ou quantidades inválidas. */
+/** Lê o pedido salvo, descartando quantidades inválidas. Itens que saíram do cardápio são ignorados em order.ts. */
 const load = (): Cart => {
   try {
     const saved: unknown = JSON.parse(window.localStorage.getItem(STORAGE_KEY) ?? "{}");
@@ -21,7 +19,7 @@ const load = (): Cart => {
 
     const entries = Object.entries(saved).filter(
       ([id, quantity]) =>
-        knownIds.has(id) && Number.isInteger(quantity) && quantity > 0 && quantity <= MAX_PER_ITEM,
+        typeof id === "string" && Number.isInteger(quantity) && quantity > 0 && quantity <= MAX_PER_ITEM,
     );
     return entries.length > 0 ? Object.fromEntries(entries) : EMPTY;
   } catch {

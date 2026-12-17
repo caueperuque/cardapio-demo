@@ -3,13 +3,8 @@ import type { CSSProperties, ReactNode } from "react";
 import { SheetGuard } from "@/components/sheet-guard";
 import { ThemeProvider } from "@/components/theme-provider";
 import { restaurant } from "@/data/restaurant";
+import { siteUrl } from "@/lib/site-url";
 import "./globals.css";
-
-const siteUrl =
-  process.env.NEXT_PUBLIC_SITE_URL ??
-  (process.env.VERCEL_PROJECT_PRODUCTION_URL
-    ? `https://${process.env.VERCEL_PROJECT_PRODUCTION_URL}`
-    : "http://localhost:3000");
 
 const title = `${restaurant.name} · Cardápio`;
 const description = `${restaurant.kind} em ${restaurant.city}. ${restaurant.tagline} Veja o cardápio e peça pelo WhatsApp.`;
