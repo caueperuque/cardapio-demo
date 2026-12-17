@@ -1,42 +1,58 @@
 import Image from "next/image";
 import type { MenuItem } from "@/data/restaurant";
 import { formatPrice } from "@/lib/format";
+import { DishArt } from "./dish-art";
 import { QuantityStepper } from "./quantity-stepper";
 
 type MenuItemRowProps = {
   item: MenuItem;
   quantity: number;
+  /** false = cardápio só para consulta: a linha mostra o prato, sem o botão de adicionar. */
+  ordering: boolean;
 };
 
-export const MenuItemRow = ({ item, quantity }: MenuItemRowProps) => (
-  <li className={`flex items-center gap-4 py-5 ${item.unavailable ? "opacity-55" : ""}`}>
-    <div className="min-w-0 flex-1">
-      <div className="flex flex-wrap items-center gap-x-2.5 gap-y-1">
-        <h3 className="text-[17px] font-semibold tracking-tight">{item.name}</h3>
-        {item.tag && (
+const Thumb = ({ item }: { item: MenuItem }) => {
+  if (!item.image && !item.art) return null;
+
+  return (
+    <div
+      className={`size-22 shrink-0 overflow-hidden rounded-2xl bg-media ${item.unavailable ? "opacity-60 grayscale" : ""}`}
+    >
+      {item.image ? (
+        <Image src={item.image} alt="" width={176} height={176} className="size-full object-cover" />
+      ) : (
+        item.art && <DishArt kind={item.art} />
+      )}
+    </div>
+  );
+};
+
+export const MenuItemRow = ({ item, quantity, ordering }: MenuItemRowProps) => (
+  <li className="flex gap-3.5 border-b border-line py-4">
+    <Thumb item={item} />
+
+    <div className="flex min-w-0 flex-1 flex-col">
+      <div className="flex flex-wrap items-center gap-x-2 gap-y-1">
+        <h3 className={`text-[17px] leading-tight font-semibold tracking-tight ${item.unavailable ? "text-ink-soft" : ""}`}>
+          {item.name}
+        </h3>
+        {item.tag && !item.unavailable && (
           <span className="rounded-full bg-surface px-2.5 py-0.5 text-xs font-medium text-ink-soft">{item.tag}</span>
         )}
       </div>
-      <p className="mt-1 text-[15px] leading-snug text-ink-soft">{item.description}</p>
-      <p className="mt-2 text-[15px] font-medium tabular-nums">{formatPrice(item.price)}</p>
-    </div>
+      <p className="mt-1 line-clamp-2 text-[15px] leading-snug text-ink-soft">{item.description}</p>
 
-    {item.image && (
-      <Image
-        src={item.image}
-        alt=""
-        width={176}
-        height={176}
-        className="size-22 shrink-0 rounded-2xl object-cover"
-      />
-    )}
-
-    {item.unavailable ? (
-      <span className="shrink-0 text-[13px] font-medium text-ink-soft">Indisponível hoje</span>
-    ) : (
-      <div className="shrink-0">
-        <QuantityStepper itemId={item.id} itemName={item.name} quantity={quantity} />
+      <div className="mt-auto flex min-h-11 items-center justify-between gap-2 pt-1">
+        <p className={`text-[15px] font-medium tabular-nums ${item.unavailable ? "text-ink-soft" : ""}`}>
+          {formatPrice(item.price)}
+        </p>
+        {item.unavailable ? (
+          // Selo com texto na cor principal: o aviso é a informação mais importante da linha.
+          <span className="rounded-full bg-surface px-3 py-1 text-[13px] font-medium text-ink">Indisponível hoje</span>
+        ) : (
+          ordering && <QuantityStepper itemId={item.id} itemName={item.name} quantity={quantity} />
+        )}
       </div>
-    )}
+    </div>
   </li>
 );

@@ -9,9 +9,14 @@
   --ink: #1d1d1f;
   --ink-soft: #6e6e73;
   --line: #d2d2d7;
+  /* Borda de campo: 3:1 contra o fundo, para o campo ser visível como campo. */
+  --field: #86868b;
+  /* Fundo das fotos e ilustrações dos pratos. */
+  --media: #f5f5f7;
   --accent: var(--brand-light);
   --accent-ink: var(--brand-on-light);
   --open: #1a7f37;
+  --danger: #c5221f;
   --bar: rgba(255, 255, 255, 0.9);
 }
 
@@ -21,9 +26,12 @@
   --ink: #f5f5f7;
   --ink-soft: #a1a1a6;
   --line: #333336;
+  --field: #77777c;
+  --media: #2c2c2e;
   --accent: var(--brand-dark);
   --accent-ink: var(--brand-on-dark);
   --open: #30d158;
+  --danger: #ff6961;
   --bar: rgba(0, 0, 0, 0.86);
 }
 
@@ -33,9 +41,12 @@
   --color-ink: var(--ink);
   --color-ink-soft: var(--ink-soft);
   --color-line: var(--line);
+  --color-field: var(--field);
+  --color-media: var(--media);
   --color-accent: var(--accent);
   --color-accent-ink: var(--accent-ink);
   --color-open: var(--open);
+  --color-danger: var(--danger);
   --font-sans:
     -apple-system, BlinkMacSystemFont, "SF Pro Display", "SF Pro Text", "Inter",
     "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
@@ -45,6 +56,11 @@ html {
   scroll-behavior: smooth;
   /* Cabeçalho + barra de categorias, para o título da seção não ficar escondido atrás deles. */
   scroll-padding-top: 7.5rem;
+  /* Sem o efeito elástico que arrasta o cabeçalho fixo ao passar do topo ou do fim. */
+  overscroll-behavior-y: none;
+  background: var(--page);
+  /* Reserva o espaço da barra de rolagem: a página não pula ao travar a rolagem atrás de um diálogo. */
+  scrollbar-gutter: stable;
 }
 
 body {
@@ -89,4 +105,29 @@ body {
   * {
     transition-duration: 0.01ms !important;
   }
+}
+
+/* Diálogos no celular (ver sheet-guard.tsx). */
+
+/* Com um diálogo aberto, a página de trás não rola. */
+html[data-locked],
+html[data-locked] body {
+  overflow: hidden;
+}
+
+/* Teclado aberto: o diálogo vai do topo da área visível até o fim da tela (o fundo continua
+   atrás do teclado, então a página não aparece enquanto ele sobe ou desce) e o conteúdo cabe
+   na área visível, com cabeçalho no topo e botões logo acima do teclado. */
+html[data-kb] dialog.sheet {
+  top: var(--vvt);
+  bottom: 0;
+  height: auto;
+  max-height: none;
+  margin-block: 0;
+  border-radius: 0;
+}
+
+html[data-kb] dialog.sheet > div {
+  height: var(--vvh);
+  max-height: var(--vvh);
 }

@@ -9,7 +9,8 @@ type CartBarProps = {
 };
 
 export const CartBar = ({ count, total, onOpen }: CartBarProps) => (
-  <div className="pointer-events-none fixed inset-x-0 bottom-0 z-40 px-4 pt-4 pb-[max(1rem,env(safe-area-inset-bottom))]">
+  // No desktop o pedido fica na coluna lateral, então a barra é só do celular e do tablet.
+  <div className="pointer-events-none fixed inset-x-0 bottom-0 z-40 px-4 pt-4 pb-[max(1rem,env(safe-area-inset-bottom))] lg:hidden">
     <button
       type="button"
       onClick={onOpen}

@@ -26,7 +26,7 @@ export const CategoryNav = ({ categories, activeId }: CategoryNavProps) => {
 
   return (
     <nav aria-label="Categorias do cardápio" className="bar sticky top-13 z-20 border-b border-line/60">
-      <ul ref={listRef} className="no-scrollbar mx-auto flex max-w-3xl gap-1 overflow-x-auto px-3 py-2">
+      <ul ref={listRef} className="no-scrollbar mx-auto flex max-w-6xl gap-1 overflow-x-auto px-3 py-2">
         {categories.map(({ id, name }) => {
           const active = id === activeId;
           return (

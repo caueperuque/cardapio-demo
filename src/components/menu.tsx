@@ -4,20 +4,36 @@ import { Search } from "lucide-react";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { restaurant } from "@/data/restaurant";
 import { useCart } from "@/lib/cart-store";
+import { openWithHistory, releaseHistory } from "@/lib/dialog-history";
 import { normalize } from "@/lib/format";
-import { getOrderCount, getOrderLines, getOrderTotal } from "@/lib/order";
+import { getOrderCount, getOrderLines, getOrderTotal, type OrderDetails } from "@/lib/order";
 import { CartBar } from "./cart-bar";
 import { CartSheet } from "./cart-sheet";
 import { CategoryNav } from "./category-nav";
 import { MenuItemRow } from "./menu-item-row";
+import { OrderPanel } from "./order-panel";
 
 /** Distância do topo, em px, a partir da qual uma seção conta como a atual (barras fixas + folga). */
 const ACTIVE_LINE = 140;
+/** Altura do cabeçalho fixo mais um respiro: onde a busca para ao ganhar foco no celular. */
+const SEARCH_TOP_GAP = 64;
+const ORDER_DIALOG = "pedido";
 
-export const Menu = () => {
+type MenuProps = {
+  /** false = cardápio só para consulta, sem montar pedido. */
+  ordering: boolean;
+};
+
+export const Menu = ({ ordering }: MenuProps) => {
   const cart = useCart();
   const [query, setQuery] = useState("");
   const [activeId, setActiveId] = useState<string | null>(restaurant.categories[0]?.id ?? null);
+  const [details, setDetails] = useState<OrderDetails>({
+    mode: restaurant.serviceModes[0],
+    name: "",
+    place: "",
+    notes: "",
+  });
   const dialogRef = useRef<HTMLDialogElement>(null);
 
   const categories = useMemo(() => {
@@ -34,6 +50,7 @@ export const Menu = () => {
 
   const lines = getOrderLines(cart);
   const count = getOrderCount(lines);
+  const resultCount = categories.reduce((sum, category) => sum + category.items.length, 0);
 
   // Marca na barra a categoria cujo título já passou da linha logo abaixo das barras fixas.
   // A conta é feita pela posição de rolagem (uma vez por quadro), então o resultado é sempre
@@ -67,13 +84,19 @@ export const Menu = () => {
     };
   }, [categories]);
 
+  // Voltar do celular com o pedido aberto fecha o pedido, em vez de sair do site.
+  useEffect(() => {
+    const closeOrder = () => dialogRef.current?.close();
+    window.addEventListener("popstate", closeOrder);
+    return () => window.removeEventListener("popstate", closeOrder);
+  }, []);
+
+  const panel = <OrderPanel cart={cart} lines={lines} details={details} onDetailsChange={setDetails} />;
+
   return (
     <>
-      <CategoryNav categories={categories} activeId={activeId} />
-
-      {/* Com a barra do pedido fixa no rodapé, sobra espaço para o último item não ficar atrás dela. */}
-      <div className={`mx-auto max-w-3xl px-5 pt-6 ${count > 0 ? "pb-32" : "pb-16"}`}>
-        <label className="relative block">
+      <div className="mx-auto max-w-6xl px-5 pt-3 pb-3">
+        <label className="relative block md:max-w-sm">
           <span className="sr-only">Buscar no cardápio</span>
           <Search
             className="pointer-events-none absolute top-1/2 left-4 size-[18px] -translate-y-1/2 text-ink-soft"
@@ -84,35 +107,90 @@ export const Menu = () => {
             value={query}
             onChange={(event) => setQuery(event.target.value)}
             placeholder="Buscar no cardápio"
-            className="h-12 w-full rounded-full bg-surface pr-5 pl-11 text-[17px] placeholder:text-ink-soft focus-visible:outline-2 focus-visible:outline-accent"
+            enterKeyHint="search"
+            // No celular: sobe a busca para junto do cabeçalho, para sobrar espaço para o resultado
+            // acima do teclado, e "buscar" no teclado o recolhe.
+            onFocus={(event) => {
+              const field = event.currentTarget;
+              if (!window.matchMedia("(pointer: coarse)").matches) return;
+              window.setTimeout(() => {
+                const top = window.scrollY + field.getBoundingClientRect().top - SEARCH_TOP_GAP;
+                window.scrollTo({ top, behavior: "smooth" });
+              }, 300);
+            }}
+            onKeyDown={(event) => event.key === "Enter" && event.currentTarget.blur()}
+            className="h-11 w-full rounded-full border border-field bg-surface pr-5 pl-11 text-[16px] placeholder:text-ink-soft focus-visible:outline-2 focus-visible:outline-accent"
           />
         </label>
-
-        {categories.length === 0 && (
-          <p className="py-16 text-center text-[17px] text-ink-soft">
-            Nada encontrado para “{query.trim()}”. Tente outro nome.
-          </p>
-        )}
-
-        {categories.map((category) => (
-          <section key={category.id} id={category.id} aria-labelledby={`${category.id}-title`} className="pt-12">
-            <h2 id={`${category.id}-title`} className="display text-[32px] sm:text-[40px]">
-              {category.name}
-            </h2>
-            {category.note && <p className="mt-2 text-[15px] text-ink-soft">{category.note}</p>}
-            <ul className="mt-3 divide-y divide-line border-t border-line">
-              {category.items.map((item) => (
-                <MenuItemRow key={item.id} item={item} quantity={cart[item.id] ?? 0} />
-              ))}
-            </ul>
-          </section>
-        ))}
+        <p role="status" className="sr-only">
+          {query.trim() ? `${resultCount} ${resultCount === 1 ? "item encontrado" : "itens encontrados"}` : ""}
+        </p>
       </div>
 
-      {count > 0 && (
-        <CartBar count={count} total={getOrderTotal(lines)} onOpen={() => dialogRef.current?.showModal()} />
+      <CategoryNav categories={categories} activeId={activeId} />
+
+      {/* Com a barra do pedido fixa no rodapé, sobra espaço para o último item não ficar atrás dela. */}
+      <div
+        className={`mx-auto max-w-6xl px-5 lg:pb-16 ${count > 0 && ordering ? "pb-32" : "pb-16"} ${
+          ordering ? "lg:grid lg:grid-cols-[minmax(0,1fr)_23rem] lg:gap-10" : ""
+        }`}
+      >
+        <div>
+          {categories.length === 0 && (
+            <p className="py-16 text-center text-[17px] text-ink-soft">
+              Nada encontrado para “{query.trim()}”. Tente outro nome.
+            </p>
+          )}
+
+          {categories.map((category) => (
+            <section
+              key={category.id}
+              id={category.id}
+              aria-labelledby={`${category.id}-title`}
+              className="pt-7 first:pt-4 sm:pt-10"
+            >
+              <h2 id={`${category.id}-title`} className="display text-[28px] sm:text-[36px]">
+                {category.name}
+              </h2>
+              {category.note && <p className="mt-1.5 text-[15px] text-ink-soft">{category.note}</p>}
+              <ul
+                className={`mt-3 grid border-t border-line md:grid-cols-2 md:gap-x-8 ${
+                  ordering ? "" : "lg:grid-cols-3"
+                }`}
+              >
+                {category.items.map((item) => (
+                  <MenuItemRow key={item.id} item={item} quantity={cart[item.id] ?? 0} ordering={ordering} />
+                ))}
+              </ul>
+            </section>
+          ))}
+        </div>
+
+        {ordering && (
+          // Desktop: o pedido fica sempre à vista ao lado do cardápio, sem precisar abrir nada.
+          <aside aria-label="Seu pedido" className="hidden lg:block">
+            <div className="sticky top-32 mt-10 flex max-h-[calc(100dvh-10rem)] flex-col overflow-hidden rounded-3xl border border-line">
+              <h2 className="border-b border-line px-5 py-4 text-xl font-semibold tracking-tight">Seu pedido</h2>
+              {panel}
+            </div>
+          </aside>
+        )}
+      </div>
+
+      {ordering && (
+        <>
+          {count > 0 && (
+            <CartBar
+              count={count}
+              total={getOrderTotal(lines)}
+              onOpen={() => openWithHistory(dialogRef.current, ORDER_DIALOG)}
+            />
+          )}
+          <CartSheet dialogRef={dialogRef} onClosed={() => releaseHistory(ORDER_DIALOG)}>
+            {panel}
+          </CartSheet>
+        </>
       )}
-      <CartSheet dialogRef={dialogRef} lines={lines} />
     </>
   );
 };

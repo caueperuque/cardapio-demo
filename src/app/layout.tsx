@@ -1,5 +1,6 @@
 import type { Metadata, Viewport } from "next";
 import type { CSSProperties, ReactNode } from "react";
+import { SheetGuard } from "@/components/sheet-guard";
 import { ThemeProvider } from "@/components/theme-provider";
 import { restaurant } from "@/data/restaurant";
 import "./globals.css";
@@ -39,6 +40,7 @@ export default function RootLayout({ children }: { children: ReactNode }) {
     // suppressHydrationWarning: o next-themes aplica a classe do tema antes da hidratação.
     <html lang="pt-BR" style={brandVars} suppressHydrationWarning>
       <body>
+        <SheetGuard />
         <ThemeProvider>{children}</ThemeProvider>
       </body>
     </html>

@@ -3,6 +3,30 @@
  * nome, cores, horários, WhatsApp e o cardápio. O layout não precisa ser tocado.
  */
 
+/** Ilustrações de exemplo disponíveis em src/components/dish-art.tsx. */
+export type DishKind =
+  | "iscas"
+  | "frango"
+  | "file"
+  | "mandioca"
+  | "torresmo"
+  | "mista"
+  | "bolinho"
+  | "pastel"
+  | "provolone"
+  | "caldinho"
+  | "burger"
+  | "burgerCostela"
+  | "sanduiche"
+  | "chope"
+  | "caipirinha"
+  | "gin"
+  | "lata"
+  | "suco"
+  | "agua"
+  | "pudim"
+  | "brownie";
+
 export type MenuItem = {
   id: string;
   name: string;
@@ -11,8 +35,10 @@ export type MenuItem = {
   price: number;
   /** Selo curto ao lado do nome: "Mais pedido", "Serve 2", "Novo". */
   tag?: string;
-  /** Caminho em /public (ex.: "/pratos/tilapia.jpg"). Sem imagem, a linha fica só com texto. */
+  /** Foto do prato, em /public (ex.: "/pratos/tilapia.jpg"). Tem prioridade sobre a ilustração. */
   image?: string;
+  /** Ilustração de exemplo, usada na demonstração enquanto não há foto. */
+  art?: DishKind;
   unavailable?: boolean;
 };
 
@@ -82,6 +108,7 @@ export const restaurant: Restaurant = {
       items: [
         {
           id: "tilapia",
+          art: "iscas",
           name: "Isca de tilápia",
           description: "Tilápia empanada na hora, limão e molho tártaro da casa.",
           price: 6490,
@@ -89,24 +116,28 @@ export const restaurant: Restaurant = {
         },
         {
           id: "frango-passarinho",
+          art: "frango",
           name: "Frango à passarinho",
           description: "Sobrecoxa em cortes, alho dourado e salsinha.",
           price: 4990,
         },
         {
           id: "file-acebolado",
+          art: "file",
           name: "Filé mignon acebolado",
           description: "Tiras de filé na chapa com cebola, acompanhadas de pão de alho.",
           price: 8990,
         },
         {
           id: "mandioca",
+          art: "mandioca",
           name: "Mandioca frita",
           description: "Crocante por fora, macia por dentro, com manteiga de garrafa.",
           price: 2990,
         },
         {
           id: "torresmo",
+          art: "torresmo",
           name: "Torresmo de rolo",
           description: "Barriga suína enrolada, pururucada e fatiada, com geleia de pimenta.",
           price: 5490,
@@ -114,6 +145,7 @@ export const restaurant: Restaurant = {
         },
         {
           id: "porcao-da-casa",
+          art: "mista",
           name: "Porção do Quintal",
           description: "Tilápia, frango, calabresa, mandioca e anéis de cebola.",
           price: 9990,
@@ -127,24 +159,28 @@ export const restaurant: Restaurant = {
       items: [
         {
           id: "bolinho-costela",
+          art: "bolinho",
           name: "Bolinho de costela",
           description: "Seis unidades, com maionese de alho assado.",
           price: 3690,
         },
         {
           id: "pastel",
+          art: "pastel",
           name: "Pastéis sortidos",
           description: "Oito unidades: carne, queijo e palmito.",
           price: 3290,
         },
         {
           id: "provolone",
+          art: "provolone",
           name: "Provolone na chapa",
           description: "Com orégano, azeite e torradas.",
           price: 3890,
         },
         {
           id: "caldinho-feijao",
+          art: "caldinho",
           name: "Caldinho de feijão",
           description: "Com bacon crocante e cheiro-verde.",
           price: 1490,
@@ -158,6 +194,7 @@ export const restaurant: Restaurant = {
       items: [
         {
           id: "burger-quintal",
+          art: "burger",
           name: "Burger do Quintal",
           description: "Blend de 160 g, queijo prato, cebola caramelizada e maionese da casa no pão brioche.",
           price: 3890,
@@ -165,12 +202,14 @@ export const restaurant: Restaurant = {
         },
         {
           id: "burger-costela",
+          art: "burgerCostela",
           name: "Burger de costela",
           description: "Costela desfiada, cheddar, picles e barbecue.",
           price: 4290,
         },
         {
           id: "sanduiche-tilapia",
+          art: "sanduiche",
           name: "Sanduíche de tilápia",
           description: "Filé empanado, alface, tomate e tártaro no pão francês.",
           price: 3490,
@@ -183,36 +222,42 @@ export const restaurant: Restaurant = {
       items: [
         {
           id: "chope",
+          art: "chope",
           name: "Chope pilsen",
           description: "Caneca de 400 ml.",
           price: 1290,
         },
         {
           id: "caipirinha",
+          art: "caipirinha",
           name: "Caipirinha",
           description: "Limão, morango ou maracujá. Cachaça ou vodca.",
           price: 2190,
         },
         {
           id: "gin-tonica",
+          art: "gin",
           name: "Gin tônica",
           description: "Com zimbro e fatia de laranja.",
           price: 2890,
         },
         {
           id: "refrigerante",
+          art: "lata",
           name: "Refrigerante",
           description: "Lata de 350 ml.",
           price: 700,
         },
         {
           id: "suco",
+          art: "suco",
           name: "Suco natural",
           description: "Laranja, limão ou abacaxi com hortelã. Copo de 400 ml.",
           price: 1190,
         },
         {
           id: "agua",
+          art: "agua",
           name: "Água mineral",
           description: "Com ou sem gás, 500 ml.",
           price: 500,
@@ -225,12 +270,14 @@ export const restaurant: Restaurant = {
       items: [
         {
           id: "pudim",
+          art: "pudim",
           name: "Pudim de leite",
           description: "Fatia generosa, calda de caramelo.",
           price: 1490,
         },
         {
           id: "brownie",
+          art: "brownie",
           name: "Brownie com sorvete",
           description: "Brownie morno, sorvete de creme e calda de chocolate.",
           price: 2190,

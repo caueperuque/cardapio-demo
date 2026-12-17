@@ -66,4 +66,7 @@ export const setQuantity = (id: string, quantity: number) => {
 
 export const clearCart = () => commit(EMPTY);
 
+/** Devolve o pedido guardado antes de limpar (botão "Desfazer"). */
+export const restoreCart = (previous: Cart) => commit(previous);
+
 export const useCart = () => useSyncExternalStore(subscribe, getSnapshot, getServerSnapshot);

@@ -4,33 +4,34 @@ import { restaurant } from "@/data/restaurant";
 import { OpenStatus } from "./open-status";
 
 const Cover = ({ src, alt }: { src: string; alt: string }) => (
-  <div className="relative aspect-3/2 overflow-hidden bg-surface sm:aspect-21/9 sm:rounded-3xl">
-    <Image src={src} alt={alt} fill priority sizes="(min-width: 768px) 728px, 100vw" className="object-cover" />
+  // Baixa no celular, para o cardápio começar ainda na primeira tela.
+  <div className="relative h-38 overflow-hidden bg-surface sm:h-56 sm:rounded-3xl lg:h-64">
+    <Image src={src} alt={alt} fill priority sizes="(min-width: 1152px) 1112px, 100vw" className="object-cover" />
     {/* Escurece a base da foto para o nome ficar legível sobre qualquer imagem. */}
-    <div className="absolute inset-0 bg-linear-to-t from-black/80 via-black/25 to-transparent" aria-hidden="true" />
-    <div className="absolute inset-x-0 bottom-0 p-5 text-white sm:p-8">
-      <p className="text-[15px] font-medium text-white/85">{restaurant.kind}</p>
-      <h1 className="display mt-1 text-[44px] sm:text-[64px]">{restaurant.name}</h1>
+    <div className="absolute inset-0 bg-linear-to-t from-black/85 via-black/45 to-black/10" aria-hidden="true" />
+    <div className="absolute inset-x-0 bottom-0 px-5 py-4 text-white sm:p-8">
+      <p className="text-[13px] font-medium text-white/85 sm:text-[15px]">{restaurant.kind}</p>
+      <h1 className="display mt-1 text-[34px] sm:text-[56px]">{restaurant.name}</h1>
+      <p className="mt-1.5 text-[15px] leading-snug text-white/90 sm:text-[17px]">{restaurant.tagline}</p>
     </div>
   </div>
 );
 
 const PlainTitle = () => (
-  <div className="px-5 pt-10 sm:px-0 sm:pt-14">
+  <div className="px-5 pt-8 sm:px-0 sm:pt-12">
     <p className="text-[15px] font-medium text-accent">{restaurant.kind}</p>
-    <h1 className="display mt-2 text-[44px] sm:text-[64px]">{restaurant.name}</h1>
+    <h1 className="display mt-2 text-[40px] sm:text-[56px]">{restaurant.name}</h1>
+    <p className="mt-3 text-[17px] leading-snug text-ink-soft">{restaurant.tagline}</p>
   </div>
 );
 
 export const Hero = () => (
-  <section id="topo" className="mx-auto max-w-3xl sm:px-5 sm:pt-6">
+  <section id="topo" className="mx-auto max-w-6xl sm:px-5 sm:pt-6">
     {restaurant.cover ? <Cover {...restaurant.cover} /> : <PlainTitle />}
 
-    <div className="px-5 pt-5 sm:px-0">
-      <p className="text-[17px] leading-snug text-ink-soft sm:text-xl">{restaurant.tagline}</p>
-
+    <div className="px-5 sm:px-0">
       {/* Endereço e horários ficam recolhidos para o cardápio aparecer logo na primeira tela. */}
-      <details className="group mt-4 border-y border-line">
+      <details className="group border-b border-line">
         <summary className="flex h-13 cursor-pointer list-none items-center justify-between gap-3 text-[15px] [&::-webkit-details-marker]:hidden">
           <OpenStatus />
           <span className="flex shrink-0 items-center gap-1 font-medium text-accent">
